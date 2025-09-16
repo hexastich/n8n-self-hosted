@@ -10,6 +10,106 @@ All tools are open-source or self-hosted, ensuring privacy, flexibility, and low
 
 ---
 
+## 🖥️ Hardware Requirements
+
+The self-hosted AI stack is designed for small and medium businesses. Hardware needs depend on the number of users, size of models, and workflow complexity. Below is an estimated guide for CPU, RAM, storage, and bandwidth.
+
+---
+
+### 1️⃣ Core Services
+
+| Service | CPU | RAM | Disk | Notes |
+|---------|-----|-----|------|-------|
+| n8n | 2 cores | 4–8 GB | 10–20 GB | Depends on workflow complexity |
+| PostgreSQL + pgvector | 2 cores | 4–8 GB | 50 GB | Stores workflows and vector embeddings |
+| Qdrant / Milvus | 2–4 cores | 8–16 GB | 50–100 GB | Vector DB for semantic search |
+
+---
+
+### 2️⃣ Large Language Models (LLMs)
+
+| Model | CPU | RAM | Disk | Notes |
+|-------|-----|-----|------|-------|
+| Ollama / LLaMA 3 (13B) | 4–8 cores (GPU optional) | 16–32 GB | 20–50 GB | GPU recommended for fast inference |
+| MPT / Falcon 7B | 4–8 cores | 16–32 GB | 20–50 GB | Instruction-tuned models |
+| GPT4All (small) | 2 cores | 4–8 GB | 5–10 GB | CPU-friendly offline models |
+| DeepSeek-Coder / R1 | 4 cores | 16–32 GB | 20–40 GB | GPU recommended for reasoning/code generation |
+
+---
+
+### 3️⃣ Embeddings & Vector Models
+
+| Service | CPU | RAM | Disk | Notes |
+|---------|-----|-----|------|-------|
+| Instructor / MiniLM / SentenceTransformers | 2–4 cores | 4–8 GB | 10–20 GB | CPU-friendly embeddings |
+| CLIP / OpenCLIP | 2–4 cores | 8 GB | 10 GB | GPU recommended for large images |
+| pgvector | 0.5–1 cores | 1–2 GB | Shared with Postgres | Lightweight extension |
+
+---
+
+### 4️⃣ Document & OCR
+
+| Service | CPU | RAM | Disk | Notes |
+|---------|-----|-----|------|-------|
+| Tesseract OCR | 1–2 cores | 2 GB | 1–5 GB | CPU-friendly OCR engine |
+| EasyOCR | 2–4 cores | 4–6 GB | 2–5 GB | GPU optional for speed |
+
+---
+
+### 5️⃣ Speech & Audio
+
+| Service | CPU | RAM | Disk | Notes |
+|---------|-----|-----|------|-------|
+| Whisper / Whisper.cpp | 2–4 cores | 4–8 GB | 5–10 GB | GPU recommended for long audio files |
+| Coqui TTS / VALL-E Mini | 2–4 cores | 4–8 GB | 5–10 GB | CPU is sufficient for small tasks |
+
+---
+
+### 6️⃣ RAG & Agent Workflows
+
+| Service | CPU | RAM | Disk | Notes |
+|---------|-----|-----|------|-------|
+| SimplyRetrieve | 2 cores | 4 GB | 10 GB | Depends on document storage size |
+| OnPrem.LLM Toolkit | 2–4 cores | 8–16 GB | 20–50 GB | RAG pipelines and embeddings |
+| LangChain API / Agents | 2–4 cores | 4–8 GB | 5–10 GB | Multi-step agent workflows |
+
+---
+
+### 7️⃣ Monitoring & Analytics
+
+| Service | CPU | RAM | Disk | Notes |
+|---------|-----|-----|------|-------|
+| Prometheus | 1 core | 2 GB | 5–10 GB | Metrics collection |
+| Grafana | 1 core | 2 GB | 5 GB | Visualization dashboards |
+| Metabase | 2 cores | 4 GB | 10–20 GB | Business dashboards |
+
+---
+
+### 8️⃣ Bandwidth
+
+- Most services communicate internally (container-to-container), so external bandwidth needs are low.  
+- External bandwidth mainly for:
+  - n8n web access  
+  - Downloading models initially (~5–50 GB per model)  
+  - API requests from outside  
+- Recommended: **50–100 Mbps** for SMB deployment with multiple users.
+
+---
+
+### 9️⃣ Total Estimated Resources
+
+| Configuration | CPU | RAM | Disk | GPU |
+|---------------|-----|-----|------|-----|
+| Small-Medium (CPU-only) | 16–24 cores | 64–128 GB | 300–500 GB | Optional, for small workloads |
+| GPU-enhanced | 16–24 cores + 1–2x 24 GB GPUs | Shared with CPU RAM | 300–500 GB | Recommended for LLM inference, OCR, and CLIP |
+
+> 💡 **Tip:** Start with smaller models like GPT4All or MiniLM to reduce RAM and CPU usage. Use volumes to persist models and avoid re-downloading.
+
+
+
+
+
+
 ## 🚀 Core Automation
 
 - **[n8n](https://n8n.io/)** – Workflow automation hub for orchestrating AI services and external APIs.  
