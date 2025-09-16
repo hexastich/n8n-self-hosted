@@ -3,6 +3,29 @@ volumes:
   postgres_storage:
   ollama_storage:
   qdrant_storage:
+  milvus_storage:   #– scalable vector database with native n8n Vector Store node
+  tgi_models:       #– simple HTTP OCR endpoint for scanned/PDF docs
+  prometheus_data:  #
+  grafana_data:     #
+  bentoml_storage:  #– simple HTTP OCR endpoint for scanned/PDF docs
+  searxng_storage:  #
+  llama_cpp_models:        # For llama.cpp / ggml model files
+  simplyretrieve_data:     # For document storage / embeddings
+  onpremllm_data:          # For private RAG pipelines
+  nemoguardrails_storage:  # For safety rules / policies
+  langchain_data:          # Optional persistent state for agents
+  metabase_data:           # Metabase dashboards & configs
+  mpt_models:             # MPT LLM model storage
+  falcon_models:          # Falcon LLM model storage
+  gpt4all_models:         # GPT4All model storage
+  llamma3_models:         # LLaMA 3 local models
+  embeddings_models:      # Instructor / MiniLM embeddings
+  easyocr_data:           # EasyOCR language data / cache
+  clip_models:            # CLIP image-text embeddings
+  ner_models:             # NER / BERT models
+  whisper_models:         # Whisper speech models
+  tts_models:             # Coqui / VALL-E TTS models
+  deepseek_models:        # DeepSeek models
 
 networks:
   demo:
@@ -46,6 +69,254 @@ x-init-ollama: &init-ollama
   command:
     - "-c"
     - "sleep 3; ollama pull llama3.2"
+# --- Define reusable blocks (anchors) ---
+
+x-milvus: &service-milvus
+  image: milvusdb/milvus:2.4.3
+  container_name: milvus
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 19530:19530
+    - 9091:9091
+  volumes:
+    - milvus_storage:/var/lib/milvus
+
+x-tgi: &service-tgi
+  image: ghcr.io/huggingface/text-generation-inference:latest
+  container_name: tgi
+  networks: ['demo']
+  restart: unless-stopped
+  environment:
+    - MODEL_ID=HuggingFaceH4/zephyr-7b-beta
+    - NUM_SHARD=1
+  ports:
+    - 8080:80
+  volumes:
+    - tgi_models:/data
+
+x-bentoml: &service-bentoml
+  image: bentoml/bentoctl:latest
+  container_name: bentoml
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 3000:3000
+  volumes:
+    - bentoml_storage:/bentoml
+
+x-tesseract: &service-tesseract
+  image: ghcr.io/tesseract-ocr/tesseract:latest
+  container_name: tesseract
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 9898:9898
+
+x-searxng: &service-searxng
+  image: searxng/searxng:latest
+  container_name: searxng
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 8888:8080
+  environment:
+    - BASE_URL=http://searxng:8080/
+  volumes:
+  - searxng_storage:/etc/searxng
+
+x-prometheus: &service-prometheus
+  image: prom/prometheus:latest
+  container_name: prometheus
+  networks: ['demo']
+  restart: unless-stopped
+  volumes:
+    - prometheus_data:/prometheus
+    - ./monitoring/prometheus.yml:/etc/prometheus/prometheus.yml
+  ports:
+    - 9090:9090
+
+x-grafana: &service-grafana
+  image: grafana/grafana:latest
+  container_name: grafana
+  networks: ['demo']
+  restart: unless-stopped
+  volumes:
+    - grafana_data:/var/lib/grafana
+  environment:
+    - GF_SECURITY_ADMIN_USER=admin
+    - GF_SECURITY_ADMIN_PASSWORD=admin
+  ports:
+    - 3001:3000
+  depends_on:
+    - prometheus
+x-llama-cpp: &service-llama-cpp
+  image: ghcr.io/ggerganov/llama.cpp:latest
+  container_name: llama-cpp
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5005:5005
+  volumes:
+    - llama_cpp_models:/models
+
+x-simplyretrieve: &service-simplyretrieve
+  image: ghcr.io/simplyretrieve/simplyretrieve:latest
+  container_name: simplyretrieve
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5006:5000
+  volumes:
+    - simplyretrieve_data:/data
+
+x-onprem-llm: &service-onprem-llm
+  image: ghcr.io/onprem-llm/onprem-llm:latest
+  container_name: onprem-llm
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5007:5000
+  volumes:
+    - onpremllm_data:/data
+
+x-nemo-guardrails: &service-nemo-guardrails
+  image: ghcr.io/nvidia/nemo-guardrails:latest
+  container_name: nemo-guardrails
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5008:5000
+  volumes:
+    - nemoguardrails_storage:/data
+
+x-langchain: &service-langchain
+  image: ghcr.io/langchain/langchain-api:latest
+  container_name: langchain
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5009:5000
+  volumes:
+    - langchain_data:/data
+
+x-metabase: &service-metabase
+  image: metabase/metabase:latest
+  container_name: metabase
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 3002:3000
+  volumes:
+    - metabase_data:/metabase-data
+x-mpt: &service-mpt
+  image: ghcr.io/mosaicml/mpt:latest
+  container_name: mpt
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5010:5000
+  volumes:
+    - mpt_models:/models
+
+x-falcon: &service-falcon
+  image: ghcr.io/tiiuae/falcon:latest
+  container_name: falcon
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5011:5000
+  volumes:
+    - falcon_models:/models
+
+x-gpt4all: &service-gpt4all
+  image: nomic/gpt4all:latest
+  container_name: gpt4all
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5012:5000
+  volumes:
+    - gpt4all_models:/models
+
+x-llama3: &service-llama3
+  image: ollama/llama3:latest
+  container_name: llama3
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5013:5000
+  volumes:
+    - llamma3_models:/models
+
+x-embeddings: &service-embeddings
+  image: ghcr.io/sentence-transformers/embedding-api:latest
+  container_name: embeddings
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5014:5000
+  volumes:
+    - embeddings_models:/models
+
+x-easyocr: &service-easyocr
+  image: ghcr.io/JaidedAI/EasyOCR:latest
+  container_name: easyocr
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5015:5000
+  volumes:
+    - easyocr_data:/data
+
+x-clip: &service-clip
+  image: ghcr.io/openai/clip:latest
+  container_name: clip
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5016:5000
+  volumes:
+    - clip_models:/models
+
+x-ner: &service-ner
+  image: ghcr.io/huggingface/transformers-ner:latest
+  container_name: ner
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5017:5000
+  volumes:
+    - ner_models:/models
+
+x-whisper: &service-whisper
+  image: ghcr.io/openai/whisper:latest
+  container_name: whisper
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5018:5000
+  volumes:
+    - whisper_models:/models
+
+x-tts: &service-tts
+  image: ghcr.io/coqui-ai/tts:latest
+  container_name: tts
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5019:5000
+  volumes:
+    - tts_models:/models
+x-deepseek-coder: &service-deepseek-coder
+  image: mdelapenya/deepseek-coder:latest-1.3b
+  container_name: deepseek-coder
+  networks: ['demo']
+  restart: unless-stopped
+  ports:
+    - 5020:5000
+  volumes:
+    - deepseek_models:/models
 
 services:
   postgres:
@@ -148,3 +419,74 @@ services:
     image: ollama/ollama:rocm
     depends_on:
      - ollama-gpu-amd
+  milvus:
+    <<: *service-milvus
+
+  tgi:
+    <<: *service-tgi
+
+  bentoml:
+    <<: *service-bentoml
+
+  tesseract:
+    <<: *service-tesseract
+
+  searxng:
+    <<: *service-searxng
+
+  prometheus:
+    <<: *service-prometheus
+
+  grafana:
+    <<: *service-grafana
+
+  llama-cpp:
+    <<: *service-llama-cpp
+
+  simplyretrieve:
+    <<: *service-simplyretrieve
+
+  onprem-llm:
+    <<: *service-onprem-llm
+
+  nemo-guardrails:
+    <<: *service-nemo-guardrails
+
+  langchain:
+    <<: *service-langchain
+
+  metabase:
+    <<: *service-metabase
+  services:
+  mpt:
+    <<: *service-mpt
+
+  falcon:
+    <<: *service-falcon
+
+  gpt4all:
+    <<: *service-gpt4all
+
+  llama3:
+    <<: *service-llama3
+
+  embeddings:
+    <<: *service-embeddings
+
+  easyocr:
+    <<: *service-easyocr
+
+  clip:
+    <<: *service-clip
+
+  ner:
+    <<: *service-ner
+
+  whisper:
+    <<: *service-whisper
+
+  tts:
+    <<: *service-tts
+
+  deepseek-coder:
+    <<: *service-deepseek-coder

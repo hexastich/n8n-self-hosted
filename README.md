@@ -233,3 +233,20 @@ can:
   pro, the community and our team are ready to support with any challenges.
 - **Propose Ideas**: Have an idea for a feature or improvement? Let us know!
   We’re always eager to hear what you’d like to see next.
+
+
+
+# Extended docker-compose.yml with these extras plugged in (Milvus, TGI, SimplyRetrieve, OCR)
+## Prioritization for Small Business Use
+
+Here’s how I’d rank which ones to add first (given cost / complexity trade-offs) to maximize value for small business clients:
+
+Milvus — gives you more power for document search / RAG; many clients will need this.
+
+OCR (Tesseract via community node) — low cost, immediate payback (invoices, receipts, scanned docs).
+
+SimplyRetrieve or OnPrem.LLM — adds document QA / summarization without having to build from scratch.
+
+Monitoring / Analytics stack — to ensure SLAs & to understand usage so you can price / dimension infra correctly.
+
+Search tools like SearxNG for external knowledge / tool-agent setups.
