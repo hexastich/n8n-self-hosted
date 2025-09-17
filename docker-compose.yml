@@ -49,7 +49,7 @@ x-n8n: &service-n8n
     - N8N_SMTP_HOST=smtp.gmail.com
     - N8N_SMTP_PORT=587
     - N8N_SMTP_USER=hexastich.work@gmail.com
-    - N8N_SMTP_PASS=nakz oclz pufw rxrh
+    - N8N_SMTP_PASS=<password>
     - N8N_SMTP_SENDER="n8n <noreply@aijumpflow.com>"
     - N8N_SMTP_SSL=false
 
