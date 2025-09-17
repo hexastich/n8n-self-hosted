@@ -51,7 +51,6 @@ The self-hosted AI stack is designed for small and medium businesses. Hardware n
 
 | Service | CPU | RAM | Disk | Notes |
 |---------|-----|-----|------|-------|
-| Tesseract OCR | 1–2 cores | 2 GB | 1–5 GB | CPU-friendly OCR engine |
 | EasyOCR | 2–4 cores | 4–6 GB | 2–5 GB | GPU optional for speed |
 
 ---
@@ -60,7 +59,6 @@ The self-hosted AI stack is designed for small and medium businesses. Hardware n
 
 | Service | CPU | RAM | Disk | Notes |
 |---------|-----|-----|------|-------|
-| Whisper / Whisper.cpp | 2–4 cores | 4–8 GB | 5–10 GB | GPU recommended for long audio files |
 | Coqui TTS / VALL-E Mini | 2–4 cores | 4–8 GB | 5–10 GB | CPU is sufficient for small tasks |
 
 ---
@@ -123,7 +121,6 @@ The self-hosted AI stack is designed for small and medium businesses. Hardware n
 - **MPT (MosaicML)** – Instruction-tuned open-source LLM for multi-turn chat.  
 - **Falcon 7B / 40B** – High-quality text generation for customer support, chatbots, and content.  
 - **GPT4All** – Offline-friendly small LLMs for lightweight automation.  
-- **LLaMA 3** – Instruction-tuned LLM for versatile text generation and summarization.
 - **DeepSeek** – Code generation, reasoning, and natural language processing.
 
 ---
@@ -139,7 +136,6 @@ The self-hosted AI stack is designed for small and medium businesses. Hardware n
 
 ## 📄 Document & OCR Processing
 
-- **Tesseract OCR** – Extract text from images and scanned documents.  
 - **EasyOCR** – Multi-language OCR engine for high-accuracy text extraction.  
 - **CLIP** – Connects images and text via embeddings for search and content understanding.
 
@@ -153,8 +149,6 @@ The self-hosted AI stack is designed for small and medium businesses. Hardware n
 ---
 
 ## 🎤 Speech & Audio
-
-- **Whisper** – Speech-to-text transcription from audio recordings or voice messages.  
 - **Coqui TTS / VALL-E Mini** – Text-to-speech models for generating voice outputs.
 
 ---
@@ -198,3 +192,77 @@ All services are **self-hosted, open-source**, and fully integrated with **n8n**
 ```bash
 git clone https://github.com/your-repo/self-hosted-ai-starter-kit.git
 cd self-hosted-ai-starter-kit
+```
+
+
+# Docker images
+
+``` 
+n8nio/n8n:latest
+ollama/ollama:latest
+milvusdb/milvus:master-20250916-3e0d77eb-gpu-amd64
+bentoml/quickstart:latest
+searxng/searxng:latest
+prom/prometheus:latest
+grafana/grafana:latest
+dustynv/llama_cpp:b5283-r36.4-cu128-24.04
+habx/scalyr-tool:latest
+premai/llm-cli:latest
+opea/guardrails-bias-detection:1.3
+langchain/langchain:0.1.0
+metabase/metabase:latest
+qpair/mpt-backend:latest
+falcosecurity/falco:latest
+runpod/gpt4all:ui-0.0.4
+challisa/easyocr:latest
+ai4all/clip:latest
+mcr.microsoft.com/azure-cognitive-services/textanalytics/ner:latest
+ghcr.io/coqui-ai/tts:latest
+mdelapenya/deepseek-coder:latest-1.3b
+postgres:16-alpine
+qdrant/qdrant:dev
+ollama/ollama:rocm
+ddosify/text-embeddings-inference:cpu-1.6.0
+```
+
+# Docker with pull command
+
+```
+docker pull n8nio/n8n:latest
+docker pull ollama/ollama:latest
+docker pull milvusdb/milvus:master-20250916-3e0d77eb-gpu-amd64
+docker pull bentoml/quickstart:latest
+docker pull searxng/searxng:latest
+docker pull prom/prometheus:latest
+docker pull grafana/grafana:latest
+docker pull dustynv/llama_cpp:b5283-r36.4-cu128-24.04
+docker pull habx/scalyr-tool:latest
+docker pull premai/llm-cli:latest
+docker pull opea/guardrails-bias-detection:1.3
+docker pull langchain/langchain:0.1.0
+docker pull metabase/metabase:latest
+docker pull qpair/mpt-backend:latest
+docker pull falcosecurity/falco:latest
+docker pull runpod/gpt4all:ui-0.0.4
+docker pull challisa/easyocr:latest
+docker pull ai4all/clip:latest
+docker pull mcr.microsoft.com/azure-cognitive-services/textanalytics/ner:latest
+docker pull ghcr.io/coqui-ai/tts:latest
+docker pull mdelapenya/deepseek-coder:latest-1.3b
+docker pull postgres:16-alpine
+docker pull qdrant/qdrant:dev
+docker pull ollama/ollama:rocm
+docker pull ddosify/text-embeddings-inference:cpu-1.6.0
+
+```
+8888
+
+# Container internal and externa url
+| Service | Internal | External |
+|---------------|---------|---------|
+| Grafna | http://grafana:3001 | http://168.220.237.59:3001 |  
+| Prometheus | http://prometheus:9090 | http://168.220.237.59:9090 |
+| Searxng | http://searxng:8888 | http://168.220.237.59:8888 |
+| Metabase | http://metabase:3002 | http://168.220.237.59:3002 |
+| Ollama | http://ollama:11434 | http://168.220.237.59:11434 |
+| Qdrant | http://qdrant:6333 | http://168.220.237.59:6333 |
